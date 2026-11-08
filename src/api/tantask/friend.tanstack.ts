@@ -1,3 +1,4 @@
+import { buildQueryString } from "@/helpers/build-query";
 import { TfriendshipAction } from "@/types/friend.type";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { findOneFriendAction, friendStatusAction, getMyFriendAction, getOtherFriendAction } from "../actions/friend.action";
@@ -35,9 +36,7 @@ export const useGetMyFriend = (payload: TPayloadTable) => {
     return useQuery({
         queryKey: ["get-my-article", payload],
         queryFn: async () => {
-            const { pagination, filters, sort } = payload;
-            const { pageIndex, pageSize } = pagination;
-            const query = `page=${pageIndex}&pageSize=${pageSize}&filters=${JSON.stringify(filters)}&sortBy=${sort?.sortBy}&isDesc=${sort?.isDesc}`;
+            const query = buildQueryString(payload);
 
             const { data, status, message } = await getMyFriendAction(query);
             if (status === "error" || data === null) throw new Error(message);
@@ -52,12 +51,9 @@ export const useGetOtherFriend = (payload: TPayloadTable & { id?: string }) => {
     return useQuery({
         queryKey: ["get-other-article", payload],
         queryFn: async () => {
-            const { pagination, filters, sort, id } = payload;
-            const { pageIndex, pageSize } = pagination;
+            const { id } = payload;
             if (!id) throw new Error("ID is required");
-            const query = `/${id}?page=${pageIndex}&pageSize=${pageSize}&filters=${JSON.stringify(filters)}&sortBy=${sort?.sortBy}&isDesc=${
-                sort?.isDesc
-            }`;
+            const query = `/${id}?${buildQueryString(payload)}`;
 
             const { data, status, message } = await getOtherFriendAction(query);
             if (status === "error" || data === null) throw new Error(message);

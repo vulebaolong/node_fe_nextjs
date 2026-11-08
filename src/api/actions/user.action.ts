@@ -5,6 +5,7 @@ import { TRes, TResAction, TResPagination } from "@/types/app.type";
 import { TChatGroup } from "@/types/chat.type";
 import { TEditProfileReq, TUser } from "@/types/user.type";
 import api from "../core.api";
+import { buildQueryString } from "@/helpers/build-query";
 
 export async function uploadAvatarLocalAction(payload: FormData): Promise<TResAction<boolean | null>> {
     try {
@@ -78,8 +79,8 @@ export async function getDetailUserAction(userId: string): Promise<TResAction<TU
 
 export async function searchNameUserAction(filters: string): Promise<TResAction<TResPagination<TUser> | null>> {
     try {
-        const queryFilters = { fullName: filters };
-        const result = await api.get<TRes<TResPagination<TUser>>>(`${ENDPOINT.USER}?pageSize=100&page=1&filters=${JSON.stringify(queryFilters)}`);
+        const query = buildQueryString({ pagination: { page: 1, pageSize: 100 }, filters: { fullName: filters } });
+        const result = await api.get<TRes<TResPagination<TUser>>>(`${ENDPOINT.USER}?${query}`);
         const { data } = result;
         return { status: "success", message: result.message, data: data };
     } catch (error: any) {

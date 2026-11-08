@@ -1,3 +1,4 @@
+import { buildQueryString } from "@/helpers/build-query";
 import {
    createRolesAction,
    deleteRolesAction,
@@ -20,9 +21,7 @@ export const useRoles = (payload: TPayloadTable) => {
         queryKey: ["roles", payload],
         queryFn: async () => {
             const { data, status, message } = await getRolesAction(
-                `page=${payload.pagination.pageIndex}&pageSize=${payload.pagination.pageSize}&filters=${JSON.stringify(payload.filters)}&sortBy=${
-                    payload.sort?.sortBy
-                }&isDesc=${payload.sort?.isDesc}`
+                buildQueryString(payload)
             );
             if (status === "error" || data === null) throw new Error(message);
             console.log({ useRoles: data });

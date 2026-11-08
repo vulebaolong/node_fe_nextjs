@@ -36,13 +36,10 @@ export const useGetOtherArticle = (payload: TPayloadTable & { id?: string }) => 
     return useQuery({
         queryKey: ["get-other-article", payload],
         queryFn: async () => {
-            const { pagination, filters, sort, id } = payload;
-            const { pageIndex, pageSize } = pagination;
+            const { id } = payload;
             console.log({ id });
             if (!id) throw new Error("ID is required");
-            const query = `/${id}?page=${pageIndex}&pageSize=${pageSize}&filters=${JSON.stringify(filters)}&sortBy=${sort?.sortBy}&isDesc=${
-                sort?.isDesc
-            }`;
+            const query = `/${id}?${buildQueryString(payload)}`;
 
             const { data, status, message } = await getOtherArticleAction(query);
             if (status === "error" || data === null) throw new Error(message);

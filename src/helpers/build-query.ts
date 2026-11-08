@@ -1,36 +1,35 @@
-// helpers/build-article-query.ts
+type QueryInput = {
+    pagination: {
+        page?: number;
+        pageIndex?: number;
+        pageSize: number;
+        afterUUIDv7?: string;
+        beforeUUIDv7?: string;
+    };
+    filters?: Record<string, unknown>;
+    sort?: {
+        sortBy?: string;
+        isDesc?: boolean;
+    };
+};
 
-import { TQuery } from "@/types/app.type";
-
-export function buildQueryString(input: TQuery): string {
+export function buildQueryString(input: QueryInput): string {
     const { pagination, filters, sort } = input;
-
     const search = new URLSearchParams();
 
-    // pagination
-    const page = pagination?.page;
-    const pageSize = pagination?.pageSize;
-    const afterUUIDv7 = (pagination as any)?.afterUUIDv7;
-    const beforeUUIDv7 = (pagination as any)?.beforeUUIDv7;
-
-    if (page !== undefined && page !== null) search.set("page", String(page));
-    if (pageSize !== undefined && pageSize !== null) search.set("pageSize", String(pageSize));
-
-    if (afterUUIDv7) search.set("afterUUIDv7", String(afterUUIDv7));
-    if (beforeUUIDv7) search.set("beforeUUIDv7", String(beforeUUIDv7));
-
-    // filters (object -> JSON)
-    if (filters && typeof filters === "object" && Object.keys(filters).length > 0) {
-        for (const [field, value] of Object.entries(filters)) {
-            if (value === null || value === undefined || value === "") {
-                delete filters[field];
-            }
+    // Send each filter as a top-level query parameter without changing the input.
+    for (const [field, value] of Object.entries(filters ?? {})) {
+        if (value !== null && value !== undefined && value !== "") {
+            search.set(field, typeof value === "object" ? JSON.stringify(value) : String(value));
         }
-        search.set("filters", JSON.stringify(filters));
     }
 
-    // sort
-    if (sort?.sortBy) search.set("sortBy", String(sort.sortBy));
+    const page = pagination.page ?? pagination.pageIndex;
+    if (page !== undefined && page !== null) search.set("page", String(page));
+    if (pagination.pageSize !== undefined && pagination.pageSize !== null) search.set("pageSize", String(pagination.pageSize));
+    if (pagination.afterUUIDv7) search.set("afterUUIDv7", pagination.afterUUIDv7);
+    if (pagination.beforeUUIDv7) search.set("beforeUUIDv7", pagination.beforeUUIDv7);
+    if (sort?.sortBy) search.set("sortBy", sort.sortBy);
     if (typeof sort?.isDesc === "boolean") search.set("isDesc", String(sort.isDesc));
 
     return search.toString();

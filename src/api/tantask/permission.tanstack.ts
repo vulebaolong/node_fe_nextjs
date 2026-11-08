@@ -1,3 +1,4 @@
+import { buildQueryString } from "@/helpers/build-query";
 import { createPermissionsAction, deletePermissionsAction, getListPermissionByRoleAction, getPermissionsAction, TCreatePermissionAction, TUpdatePermissionAction, updatePermissionsAction } from "@/api/actions/permission.action";
 import { TPayloadTable } from "@/components/custom/table/TableCustom";
 import { resError } from "@/helpers/function.helper";
@@ -39,9 +40,7 @@ export const usePermissions = (payload: TPayloadTable) => {
         queryKey: ["permissions", payload],
         queryFn: async () => {
             const { data, status, message } = await getPermissionsAction(
-                `page=${payload.pagination.pageIndex}&pageSize=${payload.pagination.pageSize}&filters=${JSON.stringify(payload.filters)}&sortBy=${
-                    payload.sort?.sortBy
-                }&isDesc=${payload.sort?.isDesc}`
+                buildQueryString(payload)
             );
             if (status === "error" || data === null) throw new Error(message);
             console.log({ useRoles: data });
