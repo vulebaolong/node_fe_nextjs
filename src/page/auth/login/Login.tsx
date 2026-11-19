@@ -4,7 +4,7 @@ import { GoogleButton } from "@/components/buttons/GoogleButton";
 import { Logo } from "@/components/logo/Logo";
 import { useAppSelector } from "@/redux/hooks";
 import { TPayloadLoginGoogleAuthenticator, TStepLogin } from "@/types/auth.type";
-import { Box, Center, Divider, Group, Paper, Stack, Title, Transition } from "@mantine/core";
+import { Box, Center, Divider, Group, Paper, Stack, Title } from "@mantine/core";
 import { useEffect, useState } from "react";
 import FooterAuth from "../footer/FooterAuth";
 import LoginForm from "./login-form/LoginForm";
@@ -51,7 +51,6 @@ export default function Login() {
                     },
                 };
             }}
-            style={{ animation: "fadeInUp 0.5s" }}
             px={`md`}
         >
             <Center>
@@ -82,28 +81,12 @@ export default function Login() {
                     backdropFilter: `blur(5px)`,
                 }}
             >
-                <Box h={240}>
-                    <Transition enterDelay={400} mounted={step === `login-form`} transition="slide-right" duration={400} timingFunction="ease">
-                        {(styles) => (
-                            <div style={{ ...styles, height: `100%` }}>
-                                <LoginForm setStep={setStep} setPayloadLogin={setPayloadLogin} />
-                            </div>
-                        )}
-                    </Transition>
-
-                    <Transition
-                        enterDelay={400}
-                        mounted={step === `login-google-authentication`}
-                        transition="slide-left"
-                        duration={400}
-                        timingFunction="ease"
-                    >
-                        {(styles) => (
-                            <div style={{ ...styles, height: `100%` }}>
-                                <LoginGoogleAuthenticator setStep={setStep} payloadLogin={payloadLogin} />
-                            </div>
-                        )}
-                    </Transition>
+                <Box mih={240}>
+                    {step === "login-form" ? (
+                        <LoginForm setStep={setStep} setPayloadLogin={setPayloadLogin} />
+                    ) : (
+                        <LoginGoogleAuthenticator setStep={setStep} payloadLogin={payloadLogin} />
+                    )}
                 </Box>
             </Paper>
 

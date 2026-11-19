@@ -1,156 +1,99 @@
+import axios, { AxiosRequestConfig, InternalAxiosRequestConfig } from "axios";
 import { NEXT_PUBLIC_BASE_DOMAIN_BE_API } from "@/constant/app.constant";
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { getCookieHeader, setCookieHeader } from "@/helpers/cookies.helper";
-import { clearTokensAction } from "./actions/auth.action";
 
-export async function logout() {
-    await clearTokensAction();
-    // googleLogout();
+const transport = axios.create({
+    baseURL: `${NEXT_PUBLIC_BASE_DOMAIN_BE_API}/`,
+    withCredentials: true,
+});
 
-    if (typeof window !== "undefined") {
-        // Client
-        window.location.reload();
-        window.location.href = "/login";
-    } else {
-        // Server
-        const { redirect } = await import("next/navigation");
-        redirect("/login");
+// Auth requests use the same cookie settings without entering the refresh interceptor.
+const authTransport = axios.create({
+    baseURL: `${NEXT_PUBLIC_BASE_DOMAIN_BE_API}/`,
+    withCredentials: true,
+});
+
+let refreshPromise: Promise<void> | null = null;
+let logoutPromise: Promise<void> | null = null;
+
+export function logout(): Promise<void> {
+    if (!logoutPromise) {
+        logoutPromise = authTransport.post(ENDPOINT.AUTH.LOGOUT)
+            .then(() => undefined)
+            .catch((error: unknown) => {
+                console.warn("Logout API failed:", error);
+            })
+            .finally(() => {
+                logoutPromise = null;
+                if (typeof window !== "undefined") window.location.replace("/login");
+            });
     }
+    return logoutPromise;
 }
 
-type FetchOptions = RequestInit & { body?: any; isFormData?: boolean };
+type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
-class APIClient {
-    private baseURL: string;
-    private isRefreshing = false;
-    private refreshQueue: Array<() => void> = [];
-
-    constructor(baseURL: string) {
-        this.baseURL = baseURL;
-    }
-
-    private async request<T>(url: string, options: FetchOptions = {}): Promise<T> {
-        const { body, headers, ...restOptions } = options;
-
-        const isFormData = body instanceof FormData;
-
-        const contentType = isFormData ? {} : { "Content-Type": "application/json" };
-
-        const handleBody = () => {
-            if (!body) return undefined;
-            if (isFormData) return body;
-            return JSON.stringify(body);
-        };
-
-        const cookieHeader = await getCookieHeader();
-
-        const optionFetch: any = {
-            ...restOptions,
-            headers: {
-                ...contentType,
-                ...headers,
-                cookie: cookieHeader,
-            },
-            body: handleBody(),
-        };
-
-        const response = await fetch(`${this.baseURL}/${url}`, optionFetch);
-
-        const setCookies = response.headers.getSetCookie();
-        if (setCookies) {
-            for (const cookie of setCookies) {
-                await setCookieHeader(cookie);
-            }
-        }
-
-        // ✅ Xử lý lỗi 403: Access Token đã hết hạn → Cần refresh token
-        if (response.status === 403) {
-            console.log({
-                status: response.status,
-                url: response.url,
-                message: `Access Token đã hết hạn → Cần refresh token`,
-            });
-
-            if (!this.isRefreshing) {
-                this.isRefreshing = true;
-
-                // Gọi refresh ngay lập tức
-                const refreshResult = await this.refreshAccessToken();
-
-                this.isRefreshing = false;
-
-                if (refreshResult) {
-                    // replay các request đã chờ
-                    this.refreshQueue.forEach((cb) => cb());
-                    this.refreshQueue = [];
-
-                    // gọi lại request hiện tại
-                    return this.request<T>(url, options);
-                } else {
-                    await logout();
-                    throw new Error("Refresh token failed, logout.");
+function refreshAccessToken(): Promise<void> {
+    if (!refreshPromise) {
+        // The browser sends the HttpOnly refresh cookie only to /api/auth/refresh-token.
+        // Set-Cookie on the response updates the access cookie before requests are retried.
+        refreshPromise = authTransport.post(ENDPOINT.AUTH.REFRESH_TOKEN)
+            .then(() => undefined)
+            .catch(async (error: unknown) => {
+                if (axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)) {
+                    await logout().catch(() => undefined);
                 }
-            }
-
-            // nếu đang refresh: request hiện tại phải chờ
-            return new Promise<T>((resolve, reject) => {
-                this.refreshQueue.push(() => {
-                    this.request<T>(url, options).then(resolve).catch(reject);
-                });
-            });
-        }
-
-        // ✅ Xử lý lỗi 401: không có quyền truy cập tài nguyên ngay cả khi đã đăng nhập -> Logout
-        if (response.status === 401) {
-            console.log({
-                status: response.status,
-                url: response.url,
-                message: `Không có quyền truy cập tài nguyên ngay cả khi đã đăng nhập → Logout`,
-            });
-            await logout();
-            throw new Error("Unauthorized");
-        }
-
-        if (!response.ok) {
-            const errorData = await response.json();
-            console.log({ errorData });
-            throw new Error(errorData.message || `Error ${response.status}`);
-        }
-
-        return response.json();
+                throw error;
+            })
+            .finally(() => { refreshPromise = null; });
     }
-
-    get<T>(url: string, options?: FetchOptions) {
-        return this.request<T>(url, { ...options, method: "GET" });
-    }
-
-    post<T>(url: string, body?: any, options?: FetchOptions) {
-        return this.request<T>(url, { ...options, method: "POST", body });
-    }
-
-    put<T>(url: string, body?: any, options?: FetchOptions) {
-        return this.request<T>(url, { ...options, method: "PUT", body });
-    }
-
-    patch<T>(url: string, body?: any, options?: FetchOptions) {
-        return this.request<T>(url, { ...options, method: "PATCH", body });
-    }
-
-    delete<T>(url: string, options?: FetchOptions) {
-        return this.request<T>(url, { ...options, method: "DELETE" });
-    }
-
-    private async refreshAccessToken() {
-        try {
-            const res = await this.post(ENDPOINT.AUTH.REFRESH_TOKEN);
-            return res;
-        } catch (error) {
-            console.log(error);
-            return null;
-        }
-    }
+    return refreshPromise;
 }
 
-const api = new APIClient(NEXT_PUBLIC_BASE_DOMAIN_BE_API);
+transport.interceptors.response.use(
+    (response) => response,
+    async (error: unknown) => {
+        if (!axios.isAxiosError(error)) throw error;
+        const config = error.config as RetryConfig | undefined;
+        const status = error.response?.status;
+        const isAuthRequest = config?.url?.replace(/^\//, "").startsWith("auth/")
+            && config.url.replace(/^\//, "") !== ENDPOINT.AUTH.GET_INFO;
+
+        if (config && status === 403 && !config._retry && !isAuthRequest) {
+            config._retry = true;
+            await refreshAccessToken();
+            return transport.request(config);
+        }
+
+        // Backend contract: 403 = expired access token, 401 = invalid session.
+        // A retried request must never start another refresh cycle.
+        if (!isAuthRequest && (status === 401 || (status === 403 && config?._retry))) {
+            await logout().catch(() => undefined);
+        }
+
+        const message = error.response?.data?.message;
+        error.message = Array.isArray(message) ? message.join(", ") : message || error.message;
+        throw error;
+    },
+);
+
+// Return the backend response body so services and query hooks share one response shape.
+const api = {
+    async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+        return (await transport.get<T>(url, config)).data;
+    },
+    async post<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+        return (await transport.post<T>(url, data, config)).data;
+    },
+    async put<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+        return (await transport.put<T>(url, data, config)).data;
+    },
+    async patch<T>(url: string, data?: unknown, config?: AxiosRequestConfig): Promise<T> {
+        return (await transport.patch<T>(url, data, config)).data;
+    },
+    async delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
+        return (await transport.delete<T>(url, config)).data;
+    },
+};
 
 export default api;

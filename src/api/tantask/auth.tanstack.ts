@@ -1,13 +1,13 @@
 import {
-    getInfoAction,
-    loginFacebookction,
-    loginFormAction,
-    loginFormGaAction,
-    loginGoogleWithTotpAction,
-    loginGooleAction,
-    loginGooleGaAction,
-    registerAction,
-} from "@/api/actions/auth.action";
+    getInfoApi,
+    loginFacebookApi,
+    loginFormApi,
+    loginFormGaApi,
+    loginGoogleWithTotpApi,
+    loginGooleApi,
+    loginGooleGaApi,
+    registerApi,
+} from "@/api/services/auth.api";
 import { resError } from "@/helpers/function.helper";
 import { useAppDispatch } from "@/redux/hooks";
 import { SET_INFO } from "@/redux/slices/user.slice";
@@ -21,7 +21,7 @@ export const useGetInfoMutation = () => {
     return useMutation({
         mutationFn: async () => {
             try {
-                const { data, status, message } = await getInfoAction();
+                const { data, status, message } = await getInfoApi();
                 if (status === "error" || data === null) throw new Error(message);
                 console.log({ useGetInfoMutation: data });
                 dispatch(SET_INFO(data));
@@ -40,7 +40,7 @@ export const useGetInfoQuery = () => {
         queryKey: ["query-info"],
         queryFn: async () => {
             try {
-                const { data, status, message } = await getInfoAction();
+                const { data, status, message } = await getInfoApi();
                 if (status === "error" || data === null) throw new Error(message);
                 console.log({ useGetInfoQuery: data });
                 dispatch(SET_INFO(data));
@@ -56,7 +56,7 @@ export const useGetInfoQuery = () => {
 export const useRegister = () => {
     return useMutation({
         mutationFn: async (payload: TRegisterReq) => {
-            const { data, status, message } = await registerAction(payload);
+            const { data, status, message } = await registerApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },
@@ -70,7 +70,7 @@ export const useRegister = () => {
 export const useLoginForm = () => {
     return useMutation({
         mutationFn: async (payload: TLoginFormReq) => {
-            const { data, status, message } = await loginFormAction(payload);
+            const { data, status, message } = await loginFormApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },
@@ -83,7 +83,7 @@ export const useLoginForm = () => {
 export const useLoginGoogleWithTotp = () => {
     return useMutation({
         mutationFn: async (payload: TLoginGoogleWithTotpReq) => {
-            const { data, status, message } = await loginGoogleWithTotpAction(payload);
+            const { data, status, message } = await loginGoogleWithTotpApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },
@@ -96,7 +96,7 @@ export const useLoginGoogleWithTotp = () => {
 export const useLoginFacebook = () => {
     return useMutation({
         mutationFn: async (payload: TLoginFacebookReq) => {
-            const { data, status, message } = await loginFacebookction(payload);
+            const { data, status, message } = await loginFacebookApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },
@@ -110,7 +110,7 @@ export const useLoginFacebook = () => {
 export const useLoginGoogle = () => {
     return useMutation({
         mutationFn: async (payload: { code: string }) => {
-            const { data, status, message } = await loginGooleAction(payload);
+            const { data, status, message } = await loginGooleApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },
@@ -124,7 +124,7 @@ export const useLoginGoogle = () => {
 export const useLoginFormGa = () => {
     return useMutation({
         mutationFn: async (payload: TLoginFormGaReq) => {
-            const { data, status, message } = await loginFormGaAction(payload);
+            const { data, status, message } = await loginFormGaApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },
@@ -138,7 +138,7 @@ export const useLoginFormGa = () => {
 export const useLoginGoogleGa = () => {
     return useMutation({
         mutationFn: async (payload: TLoginGoogleGaReq) => {
-            const { data, status, message } = await loginGooleGaAction(payload);
+            const { data, status, message } = await loginGooleGaApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },

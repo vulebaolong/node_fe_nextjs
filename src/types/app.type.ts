@@ -13,7 +13,7 @@ export type TResPagination<T> = {
    items: T[];
 };
 
-export type TResAction<T> = {
+export type TResApi<T> = {
    status: "success" | "error";
    message: string;
    data: T;

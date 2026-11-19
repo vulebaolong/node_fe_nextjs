@@ -1,10 +1,9 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
 import api from "../core.api";
-import { TRes, TResAction } from "@/types/app.type";
+import { TRes, TResApi } from "@/types/app.type";
 
-export async function onOffGoogleAuthenticatorAction(): Promise<TResAction<any | null>> {
+export async function onOffGoogleAuthenticatorApi(): Promise<TResApi<any | null>> {
    try {
       const result = await api.put<TRes<any>>(`${ENDPOINT.GOOGLE_AUTHENTICATOR.ON_OFF_GOOGLE_AUTHENTICATOR}`);
       const { data } = result;

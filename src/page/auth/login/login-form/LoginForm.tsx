@@ -19,7 +19,6 @@ type TProps = {
 export default function LoginForm({ setStep, setPayloadLogin }: TProps) {
    const router = useRouter();
    const useloginForm = useLoginForm();
-
    const loginForm = useFormik({
       initialValues: {
          email: `example@gmail.com`,
@@ -65,7 +64,6 @@ export default function LoginForm({ setStep, setPayloadLogin }: TProps) {
          });
          useloginForm.mutate(payload, {
             onSuccess: (data) => {
-               console.log({ data });
                if (data.isTotp) {
                   setStep(`login-google-authentication`);
                } else {
@@ -78,7 +76,15 @@ export default function LoginForm({ setStep, setPayloadLogin }: TProps) {
    });
 
    return (
-      <Box component="form" onSubmit={loginForm.handleSubmit}>
+      <Box
+         component="form"
+         method="post"
+         onSubmit={(event) => {
+            event.preventDefault();
+            if (useloginForm.isPending || router.isPending) return;
+            loginForm.handleSubmit(event);
+         }}
+      >
          <Box>
             <TextInput
                withAsterisk
@@ -120,7 +126,7 @@ export default function LoginForm({ setStep, setPayloadLogin }: TProps) {
             </Group>
          </Box>
 
-         <Button radius={`xl`} mt={10} loading={false} type="submit" fullWidth style={{ flexShrink: `0` }}>
+         <Button radius={`xl`} mt={10} loading={useloginForm.isPending || router.isPending} type="submit" fullWidth style={{ flexShrink: `0` }}>
             Login
          </Button>
       </Box>

@@ -1,11 +1,10 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { TRes, TResAction } from "@/types/app.type";
+import { TRes, TResApi } from "@/types/app.type";
 import { TCreateReactionArticleReq, TReaction } from "@/types/reactioin.type";
 import api from "../core.api";
 
-export async function createReactionArticleAction(payload: TCreateReactionArticleReq): Promise<TResAction<TReaction | null>> {
+export async function createReactionArticleApi(payload: TCreateReactionArticleReq): Promise<TResApi<TReaction | null>> {
    try {
       const result = await api.post<TRes<TReaction>>(ENDPOINT.REACTION, payload);
       const { data } = result;

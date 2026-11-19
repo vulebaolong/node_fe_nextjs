@@ -1,14 +1,12 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { clearTokens } from "@/helpers/cookies.helper";
-import { TRes, TResAction } from "@/types/app.type";
+import { TRes, TResApi } from "@/types/app.type";
 import { TLoginFormGaReq, TLoginFormReq, TLoginGoogleGaReq, TLoginGoogleWithTotpReq, TLoginRes, TRegisterReq, TRegisterRes } from "@/types/auth.type";
 import { TLoginFacebookReq } from "@/types/facebook.type";
 import { TUser } from "@/types/user.type";
 import api from "../core.api";
 
-export async function registerAction(payload: TRegisterReq): Promise<TResAction<TRegisterRes | null>> {
+export async function registerApi(payload: TRegisterReq): Promise<TResApi<TRegisterRes | null>> {
    try {
       const result = await api.post<TRes<TRegisterRes>>(ENDPOINT.AUTH.REGISTER, payload);
       const { data } = result;
@@ -18,7 +16,7 @@ export async function registerAction(payload: TRegisterReq): Promise<TResAction<
    }
 }
 
-export async function loginFacebookction(payload: TLoginFacebookReq): Promise<TResAction<TLoginRes | null>> {
+export async function loginFacebookApi(payload: TLoginFacebookReq): Promise<TResApi<TLoginRes | null>> {
    try {
       const result = await api.post<TRes<TLoginRes>>(ENDPOINT.AUTH.FACEBOOK_LOGIN, payload);
       const { data } = result;
@@ -28,7 +26,7 @@ export async function loginFacebookction(payload: TLoginFacebookReq): Promise<TR
    }
 }
 
-export async function loginGooleAction(payload: { code: string }): Promise<TResAction<TLoginRes | null>> {
+export async function loginGooleApi(payload: { code: string }): Promise<TResApi<TLoginRes | null>> {
    try {
       const result = await api.post<TRes<TLoginRes>>(ENDPOINT.AUTH.GOOGLE_LOGIN, payload);
       const { data } = result;
@@ -38,7 +36,7 @@ export async function loginGooleAction(payload: { code: string }): Promise<TResA
    }
 }
 
-export async function loginFormAction(payload: TLoginFormReq): Promise<TResAction<TLoginRes | null>> {
+export async function loginFormApi(payload: TLoginFormReq): Promise<TResApi<TLoginRes | null>> {
    try {
       const result = await api.post<TRes<TLoginRes>>(ENDPOINT.AUTH.LOGIN, payload);
       const { data } = result;
@@ -48,7 +46,7 @@ export async function loginFormAction(payload: TLoginFormReq): Promise<TResActio
    }
 }
 
-export async function loginGoogleWithTotpAction(payload: TLoginGoogleWithTotpReq): Promise<TResAction<TLoginRes | null>> {
+export async function loginGoogleWithTotpApi(payload: TLoginGoogleWithTotpReq): Promise<TResApi<TLoginRes | null>> {
    try {
       const result = await api.post<TRes<TLoginRes>>(ENDPOINT.AUTH.LOGIN_GOOGLE_WITH_TOTP, payload);
       const { data } = result;
@@ -58,7 +56,7 @@ export async function loginGoogleWithTotpAction(payload: TLoginGoogleWithTotpReq
    }
 }
 
-export async function loginGooleGaAction(payload: TLoginGoogleGaReq): Promise<TResAction<TLoginRes | null>> {
+export async function loginGooleGaApi(payload: TLoginGoogleGaReq): Promise<TResApi<TLoginRes | null>> {
    try {
       const result = await api.post<TRes<TLoginRes>>(ENDPOINT.AUTH.GOOGLE_LOGIN, payload);
       const { data } = result;
@@ -68,7 +66,7 @@ export async function loginGooleGaAction(payload: TLoginGoogleGaReq): Promise<TR
    }
 }
 
-export async function loginFormGaAction(payload: TLoginFormGaReq): Promise<TResAction<TLoginRes | null>> {
+export async function loginFormGaApi(payload: TLoginFormGaReq): Promise<TResApi<TLoginRes | null>> {
    try {
       const result = await api.post<TRes<TLoginRes>>(ENDPOINT.AUTH.GOOGLE_LOGIN, payload);
       const { data } = result;
@@ -78,7 +76,7 @@ export async function loginFormGaAction(payload: TLoginFormGaReq): Promise<TResA
    }
 }
 
-export async function loginGoogleAuthenticatorAction(payload: TLoginFormReq): Promise<TResAction<TLoginRes | null>> {
+export async function loginGoogleAuthenticatorApi(payload: TLoginFormReq): Promise<TResApi<TLoginRes | null>> {
    try {
       const result = await api.post<TRes<TLoginRes>>(ENDPOINT.AUTH.LOGIN_GOOGLE_AUTHENTICATOR, payload);
       const { data } = result;
@@ -88,7 +86,7 @@ export async function loginGoogleAuthenticatorAction(payload: TLoginFormReq): Pr
    }
 }
 
-export async function getInfoAction(): Promise<TResAction<TUser | null>> {
+export async function getInfoApi(): Promise<TResApi<TUser | null>> {
    try {
       const result = await api.get<TRes<TUser>>(ENDPOINT.AUTH.GET_INFO);
       const { data } = result;
@@ -98,12 +96,3 @@ export async function getInfoAction(): Promise<TResAction<TUser | null>> {
    }
 }
 
-export async function clearTokensAction() {
-   try {
-      await clearTokens();
-      return true;
-   } catch (error) {
-      console.error("Clear Token Failed:", error);
-      throw error;
-   }
-}

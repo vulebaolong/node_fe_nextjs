@@ -1,5 +1,5 @@
 import { buildQueryString } from "@/helpers/build-query";
-import { getGetChatMessageAction } from "@/api/actions/chat.action";
+import { getGetChatMessageApi } from "@/api/services/chat.api";
 import { TPayloadTable } from "@/components/custom/table/TableCustom";
 import { CHAT_BUBBLE, CHAT_OPENED } from "@/constant/chat.constant";
 import { getChatOpened } from "@/helpers/chat.helper";
@@ -29,7 +29,7 @@ export const useGetChatMessage = (payload: TPayloadTable) => {
         queryFn: async () => {
             const query = buildQueryString(payload);
 
-            const { data, status, message } = await getGetChatMessageAction(query);
+            const { data, status, message } = await getGetChatMessageApi(query);
             if (status === "error" || data === null) throw new Error(message);
 
             console.log({ useGetChatMessage: data });

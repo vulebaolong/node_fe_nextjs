@@ -1,5 +1,6 @@
 export const ENDPOINT = {
     AUTH: {
+        LOGOUT: `auth/logout`,
         LOGIN: `auth/login`,
         LOGIN_GOOGLE_WITH_TOTP: `auth/google-with-totp`,
         LOGIN_GOOGLE_AUTHENTICATOR: `auth/login-google-authenticator`,

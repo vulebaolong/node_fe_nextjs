@@ -1,11 +1,10 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { TRes, TResAction, TResPagination } from "@/types/app.type";
+import { TRes, TResApi, TResPagination } from "@/types/app.type";
 import { TRole, TToggleRolePermissionReq, TToggleRolePermissionRes, TToggleRoleReq } from "@/types/role.type";
 import api from "../core.api";
 
-export async function getRolesAction(query: string): Promise<TResAction<TResPagination<TRole> | null>> {
+export async function getRolesApi(query: string): Promise<TResApi<TResPagination<TRole> | null>> {
     try {
         const result = await api.get<TRes<TResPagination<TRole>>>(`${ENDPOINT.ROLE}?${query}`);
         const { data } = result;
@@ -15,7 +14,7 @@ export async function getRolesAction(query: string): Promise<TResAction<TResPagi
     }
 }
 
-export async function getDetailRoleAction(roleId: string): Promise<TResAction<TRole | null>> {
+export async function getDetailRoleApi(roleId: string): Promise<TResApi<TRole | null>> {
     try {
         const result = await api.get<TRes<TRole>>(`${ENDPOINT.ROLE}/${roleId}`);
         const { data } = result;
@@ -25,7 +24,7 @@ export async function getDetailRoleAction(roleId: string): Promise<TResAction<TR
     }
 }
 
-export async function toggleRolePermissionAction(payload: TToggleRolePermissionReq): Promise<TResAction<TToggleRolePermissionRes | null>> {
+export async function toggleRolePermissionApi(payload: TToggleRolePermissionReq): Promise<TResApi<TToggleRolePermissionRes | null>> {
     try {
         const result = await api.post<TRes<TToggleRolePermissionRes>>(`${ENDPOINT.TOGGLE_ROLE_PERMISSION}`, payload);
         const { data } = result;
@@ -35,7 +34,7 @@ export async function toggleRolePermissionAction(payload: TToggleRolePermissionR
     }
 }
 
-export async function getToggleRoleAction(payload: TToggleRoleReq): Promise<TResAction<any | null>> {
+export async function getToggleRoleApi(payload: TToggleRoleReq): Promise<TResApi<any | null>> {
     try {
         const result = await api.post<TRes<any>>(`${ENDPOINT.TOGGLE_ROLE}/${payload.roleId}`);
         const { data } = result;
@@ -45,8 +44,8 @@ export async function getToggleRoleAction(payload: TToggleRoleReq): Promise<TRes
     }
 }
 
-export type TUpdateRoleAction = TRole;
-export const updateRolesAction = async (payload: TUpdateRoleAction): Promise<TResAction<TRole | null>> => {
+export type TUpdateRoleApi = TRole;
+export const updateRolesApi = async (payload: TUpdateRoleApi): Promise<TResApi<TRole | null>> => {
     try {
         const result = await api.patch<TRes<TRole>>(`${ENDPOINT.ROLE}/${payload.id}`, payload);
         const { data } = result;
@@ -56,8 +55,8 @@ export const updateRolesAction = async (payload: TUpdateRoleAction): Promise<TRe
     }
 };
 
-export type TCreateRoleAction = { name: string; description: string };
-export async function createRolesAction(payload: TCreateRoleAction): Promise<TResAction<boolean | null>> {
+export type TCreateRoleApi = { name: string; description: string };
+export async function createRolesApi(payload: TCreateRoleApi): Promise<TResApi<boolean | null>> {
     try {
         const result = await api.post<TRes<boolean>>(`${ENDPOINT.ROLE}`, payload);
         const { data } = result;
@@ -67,7 +66,7 @@ export async function createRolesAction(payload: TCreateRoleAction): Promise<TRe
     }
 }
 
-export async function deleteRolesAction(payload: string): Promise<TResAction<boolean | null>> {
+export async function deleteRolesApi(payload: string): Promise<TResApi<boolean | null>> {
     try {
         const result = await api.delete<TRes<any>>(`${ENDPOINT.ROLE}/${payload}`);
         const { data } = result;

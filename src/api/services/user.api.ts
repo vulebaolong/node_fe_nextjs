@@ -1,13 +1,12 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { TRes, TResAction, TResPagination } from "@/types/app.type";
+import { TRes, TResApi, TResPagination } from "@/types/app.type";
 import { TChatGroup } from "@/types/chat.type";
 import { TEditProfileReq, TUser } from "@/types/user.type";
 import api from "../core.api";
 import { buildQueryString } from "@/helpers/build-query";
 
-export async function uploadAvatarLocalAction(payload: FormData): Promise<TResAction<boolean | null>> {
+export async function uploadAvatarLocalApi(payload: FormData): Promise<TResApi<boolean | null>> {
     try {
         const result = await api.post<TRes<boolean>>(ENDPOINT.UPLOAD_AVATAR_LOCAL, payload);
         const { data } = result;
@@ -17,7 +16,7 @@ export async function uploadAvatarLocalAction(payload: FormData): Promise<TResAc
     }
 }
 
-export async function uploadAvatarCloudAction(payload: FormData): Promise<TResAction<boolean | null>> {
+export async function uploadAvatarCloudApi(payload: FormData): Promise<TResApi<boolean | null>> {
     try {
         const result = await api.post<TRes<boolean>>(ENDPOINT.UPLOAD_AVATAR_CLOUD, payload);
         const { data } = result;
@@ -27,7 +26,7 @@ export async function uploadAvatarCloudAction(payload: FormData): Promise<TResAc
     }
 }
 
-export async function findAllUserAction(): Promise<TResAction<TResPagination<TUser> | null>> {
+export async function findAllUserApi(): Promise<TResApi<TResPagination<TUser> | null>> {
     try {
         const result = await api.get<TRes<TResPagination<TUser>>>(`${ENDPOINT.USER}?pageSize=100`);
         const { data } = result;
@@ -37,7 +36,7 @@ export async function findAllUserAction(): Promise<TResAction<TResPagination<TUs
     }
 }
 
-export async function findAllChatGroupOneAction(): Promise<TResAction<TResPagination<TChatGroup> | null>> {
+export async function findAllChatGroupOneApi(): Promise<TResApi<TResPagination<TChatGroup> | null>> {
     try {
         const result = await api.get<TRes<TResPagination<TChatGroup>>>(`${ENDPOINT.CHAT_GROUP}?pageSize=100&isOne=true`);
         const { data } = result;
@@ -47,7 +46,7 @@ export async function findAllChatGroupOneAction(): Promise<TResAction<TResPagina
     }
 }
 
-export async function findAllChatGroupAction(query: string): Promise<TResAction<TResPagination<TChatGroup> | null>> {
+export async function findAllChatGroupApi(query: string): Promise<TResApi<TResPagination<TChatGroup> | null>> {
     try {
         const result = await api.get<TRes<TResPagination<TChatGroup>>>(`${ENDPOINT.CHAT_GROUP}?${query}`);
         const { data } = result;
@@ -57,7 +56,7 @@ export async function findAllChatGroupAction(query: string): Promise<TResAction<
     }
 }
 
-export async function findAllChatGroupManyAction(): Promise<TResAction<TResPagination<TChatGroup> | null>> {
+export async function findAllChatGroupManyApi(): Promise<TResApi<TResPagination<TChatGroup> | null>> {
     try {
         const result = await api.get<TRes<TResPagination<TChatGroup>>>(`${ENDPOINT.CHAT_GROUP}?pageSize=100&isOne=false`);
         const { data } = result;
@@ -67,7 +66,7 @@ export async function findAllChatGroupManyAction(): Promise<TResAction<TResPagin
     }
 }
 
-export async function getDetailUserAction(userId: string): Promise<TResAction<TUser | null>> {
+export async function getDetailUserApi(userId: string): Promise<TResApi<TUser | null>> {
     try {
         const result = await api.get<TRes<TUser>>(`${ENDPOINT.USER}/${userId}`);
         const { data } = result;
@@ -77,7 +76,7 @@ export async function getDetailUserAction(userId: string): Promise<TResAction<TU
     }
 }
 
-export async function searchNameUserAction(filters: string): Promise<TResAction<TResPagination<TUser> | null>> {
+export async function searchNameUserApi(filters: string): Promise<TResApi<TResPagination<TUser> | null>> {
     try {
         const query = buildQueryString({ pagination: { page: 1, pageSize: 100 }, filters: { fullName: filters } });
         const result = await api.get<TRes<TResPagination<TUser>>>(`${ENDPOINT.USER}?${query}`);
@@ -88,7 +87,7 @@ export async function searchNameUserAction(filters: string): Promise<TResAction<
     }
 }
 
-export async function editProfileAction(payload: TEditProfileReq): Promise<TResAction<any | null>> {
+export async function editProfileApi(payload: TEditProfileReq): Promise<TResApi<any | null>> {
     try {
         const result = await api.patch<TRes<any>>(`${ENDPOINT.USER}/${payload.id}`, { fullName: payload.fullName });
         const { data } = result;

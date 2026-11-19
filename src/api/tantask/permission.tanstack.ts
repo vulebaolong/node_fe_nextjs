@@ -1,5 +1,5 @@
 import { buildQueryString } from "@/helpers/build-query";
-import { createPermissionsAction, deletePermissionsAction, getListPermissionByRoleAction, getPermissionsAction, TCreatePermissionAction, TUpdatePermissionAction, updatePermissionsAction } from "@/api/actions/permission.action";
+import { createPermissionsApi, deletePermissionsApi, getListPermissionByRoleApi, getPermissionsApi, TCreatePermissionApi, TUpdatePermissionApi, updatePermissionsApi } from "@/api/services/permission.api";
 import { TPayloadTable } from "@/components/custom/table/TableCustom";
 import { resError } from "@/helpers/function.helper";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,7 +10,7 @@ export const useListPermissionByRole = (roleId: string) => {
     return useQuery({
         queryKey: [`list-permission-by-role`, roleId],
         queryFn: async () => {
-            const { data, status, message } = await getListPermissionByRoleAction(roleId);
+            const { data, status, message } = await getListPermissionByRoleApi(roleId);
             if (status === "error" || data === null) throw new Error(message);
 
             const { page, pageSize, totalPage, totalItem, items: itemsDraw } = data;
@@ -39,7 +39,7 @@ export const usePermissions = (payload: TPayloadTable) => {
     return useQuery({
         queryKey: ["permissions", payload],
         queryFn: async () => {
-            const { data, status, message } = await getPermissionsAction(
+            const { data, status, message } = await getPermissionsApi(
                 buildQueryString(payload)
             );
             if (status === "error" || data === null) throw new Error(message);
@@ -53,8 +53,8 @@ export const useCreatePermissions = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async (payload: TCreatePermissionAction) => {
-            const { data, status, message } = await createPermissionsAction(payload);
+        mutationFn: async (payload: TCreatePermissionApi) => {
+            const { data, status, message } = await createPermissionsApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },
@@ -72,8 +72,8 @@ export const useUpdatePermissions = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async (payload: TUpdatePermissionAction) => {
-            const { data, status, message } = await updatePermissionsAction(payload);
+        mutationFn: async (payload: TUpdatePermissionApi) => {
+            const { data, status, message } = await updatePermissionsApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },
@@ -93,7 +93,7 @@ export const useDeletePermissions = () => {
 
     return useMutation({
         mutationFn: async (payload: string) => {
-            const { data, status, message } = await deletePermissionsAction(payload);
+            const { data, status, message } = await deletePermissionsApi(payload);
             if (status === "error" || data === null) throw new Error(message);
             return data;
         },

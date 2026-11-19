@@ -115,6 +115,7 @@ export default function Register() {
                backdropFilter: `blur(5px)`,
             }}
             component="form"
+            method="post"
             onSubmit={(e) => {
                e.preventDefault();
                registerForm.handleSubmit();

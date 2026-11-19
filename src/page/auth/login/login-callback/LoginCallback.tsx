@@ -1,7 +1,7 @@
 "use client";
 
 import { ROUTER_CLIENT } from "@/constant/router.constant";
-import { getAccessToken, getRefreshToken } from "@/helpers/cookies.helper";
+import { useGetInfoMutation } from "@/api/tantask/auth.tanstack";
 import { useAppDispatch } from "@/redux/hooks";
 import { SET_EMAIL } from "@/redux/slices/ga.slice";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,6 +11,7 @@ export default function LoginCallback() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const dispatch = useAppDispatch();
+    const { mutateAsync: getInfo } = useGetInfoMutation();
 
     useEffect(() => {
         (async () => {
@@ -20,11 +21,10 @@ export default function LoginCallback() {
                 dispatch(SET_EMAIL(email));
                 router.replace(ROUTER_CLIENT.LOGIN);
             } else {
-                const refreshToken = await getRefreshToken();
-                const accessToken = await getAccessToken();
-                if (refreshToken && accessToken) {
+                try {
+                    await getInfo();
                     router.replace("/");
-                } else {
+                } catch {
                     router.replace(ROUTER_CLIENT.LOGIN);
                 }
             }

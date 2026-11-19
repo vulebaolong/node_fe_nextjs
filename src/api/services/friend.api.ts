@@ -1,11 +1,10 @@
-"use server";
 
-import { TRes, TResAction, TResPagination } from "@/types/app.type";
+import { TRes, TResApi, TResPagination } from "@/types/app.type";
 import api from "../core.api";
 import { ENDPOINT } from "@/constant/endpoint.constant";
 import { TFriendShip, TfriendshipAction } from "@/types/friend.type";
 
-export async function friendStatusAction(payload: TfriendshipAction): Promise<TResAction<any | null>> {
+export async function friendStatusApi(payload: TfriendshipAction): Promise<TResApi<any | null>> {
    try {
       const result = await api.post<TRes<any>>(`${ENDPOINT.FRIEND_STATUS}`, payload);
       const { data } = result;
@@ -15,7 +14,7 @@ export async function friendStatusAction(payload: TfriendshipAction): Promise<TR
    }
 }
 
-export async function findOneFriendAction(payload: string): Promise<TResAction<TFriendShip | null>> {
+export async function findOneFriendApi(payload: string): Promise<TResApi<TFriendShip | null>> {
    try {
       const result = await api.get<TRes<TFriendShip>>(`${ENDPOINT.FIND_ONE_FRIEND}/${payload}`);
       const { data } = result;
@@ -25,7 +24,7 @@ export async function findOneFriendAction(payload: string): Promise<TResAction<T
    }
 }
 
-export async function getMyFriendAction(query: string): Promise<TResAction<TResPagination<TFriendShip> | null>> {
+export async function getMyFriendApi(query: string): Promise<TResApi<TResPagination<TFriendShip> | null>> {
    try {
       const result = await api.get<TRes<TResPagination<TFriendShip>>>(`${ENDPOINT.FRIEND_MY}?${query}`);
       const { data } = result;
@@ -35,7 +34,7 @@ export async function getMyFriendAction(query: string): Promise<TResAction<TResP
    }
 }
 
-export async function getOtherFriendAction(query: string): Promise<TResAction<TResPagination<TFriendShip> | null>> {
+export async function getOtherFriendApi(query: string): Promise<TResApi<TResPagination<TFriendShip> | null>> {
    try {
       const result = await api.get<TRes<TResPagination<TFriendShip>>>(`${ENDPOINT.FRIEND_OTHER}${query}`);
       const { data } = result;

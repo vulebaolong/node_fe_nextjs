@@ -1,11 +1,10 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { TRes, TResAction, TResPagination } from "@/types/app.type";
+import { TRes, TResApi, TResPagination } from "@/types/app.type";
 import { TArticle } from "@/types/article.type";
 import api from "../core.api";
 
-export async function getAllArticleAction(query: string): Promise<TResAction<TResPagination<TArticle> | null>> {
+export async function getAllArticleApi(query: string): Promise<TResApi<TResPagination<TArticle> | null>> {
    try {
       const result = await api.get<TRes<TResPagination<TArticle>>>(`${ENDPOINT.ARTICLE_ALL}?${query}`);
       const { data } = result;
@@ -15,7 +14,7 @@ export async function getAllArticleAction(query: string): Promise<TResAction<TRe
    }
 }
 
-export async function getMyArticleAction(query: string): Promise<TResAction<TResPagination<TArticle> | null>> {
+export async function getMyArticleApi(query: string): Promise<TResApi<TResPagination<TArticle> | null>> {
    try {
       const result = await api.get<TRes<TResPagination<TArticle>>>(`${ENDPOINT.ARTICLE_MY}?${query}`);
       const { data } = result;
@@ -25,7 +24,7 @@ export async function getMyArticleAction(query: string): Promise<TResAction<TRes
    }
 }
 
-export async function getOtherArticleAction(query: string): Promise<TResAction<TResPagination<TArticle> | null>> {
+export async function getOtherArticleApi(query: string): Promise<TResApi<TResPagination<TArticle> | null>> {
    try {
       const result = await api.get<TRes<TResPagination<TArticle>>>(`${ENDPOINT.ARTICLE_OTHER}${query}`);
       const { data } = result;
@@ -35,7 +34,7 @@ export async function getOtherArticleAction(query: string): Promise<TResAction<T
    }
 }
 
-export async function createArticleAction(payload: FormData): Promise<TResAction<any| null>> {
+export async function createArticleApi(payload: FormData): Promise<TResApi<any| null>> {
    try {
       const result = await api.post<TRes<any>>(ENDPOINT.ARTICLE, payload);
       const { data } = result;

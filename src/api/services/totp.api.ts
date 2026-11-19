@@ -1,10 +1,9 @@
-"use server";
 import { ENDPOINT } from "@/constant/endpoint.constant";
 import api from "../core.api";
-import { TRes, TResAction } from "@/types/app.type";
+import { TRes, TResApi } from "@/types/app.type";
 import { TPayloadTotpDisable, TPayloadTotpSave } from "@/types/totp.type";
 
-export async function totpGenerateAction(): Promise<TResAction<any | null>> {
+export async function totpGenerateApi(): Promise<TResApi<any | null>> {
    try {
       const result = await api.post<TRes<any>>(`${ENDPOINT.TOTP.GENERATE}`);
       const { data } = result;
@@ -14,7 +13,7 @@ export async function totpGenerateAction(): Promise<TResAction<any | null>> {
    }
 }
 
-export async function totpSaveAction(payload: TPayloadTotpSave): Promise<TResAction<any | null>> {
+export async function totpSaveApi(payload: TPayloadTotpSave): Promise<TResApi<any | null>> {
    try {
       const result = await api.post<TRes<any>>(`${ENDPOINT.TOTP.SAVE}`, payload);
       const { data } = result;
@@ -24,7 +23,7 @@ export async function totpSaveAction(payload: TPayloadTotpSave): Promise<TResAct
    }
 }
 
-export async function totpDisableAction(payload: TPayloadTotpDisable): Promise<TResAction<any | null>> {
+export async function totpDisableApi(payload: TPayloadTotpDisable): Promise<TResApi<any | null>> {
    try {
       const result = await api.post<TRes<any>>(`${ENDPOINT.TOTP.DISABLE}`, payload);
       const { data } = result;

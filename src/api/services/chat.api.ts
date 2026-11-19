@@ -1,11 +1,10 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { TRes, TResAction, TResPagination } from "@/types/app.type";
+import { TRes, TResApi, TResPagination } from "@/types/app.type";
 import { TAllmessage } from "@/types/chat.type";
 import api from "../core.api";
 
-export async function getGetChatMessageAction(query: string): Promise<TResAction<TResPagination<TAllmessage> | null>> {
+export async function getGetChatMessageApi(query: string): Promise<TResApi<TResPagination<TAllmessage> | null>> {
    try {
       const result = await api.get<TRes<TResPagination<TAllmessage>>>(`${ENDPOINT.CHAT_MESSAGE}?${query}`);
       const { data } = result;

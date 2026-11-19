@@ -1,11 +1,10 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
 import api from "../core.api";
-import { TRes, TResAction, TResPagination } from "@/types/app.type";
+import { TRes, TResApi, TResPagination } from "@/types/app.type";
 import { TListPermissionByRole, TPermission } from "@/types/permission.type";
 
-export async function getListPermissionByRoleAction(roleId: string): Promise<TResAction<TResPagination<TListPermissionByRole> | null>> {
+export async function getListPermissionByRoleApi(roleId: string): Promise<TResApi<TResPagination<TListPermissionByRole> | null>> {
    try {
       const result = await api.get<TRes<TResPagination<TListPermissionByRole>>>(`${ENDPOINT.LIST_PERMISSION_BY_ROLE}/${roleId}?pageSize=100`);
       const { data } = result;
@@ -15,7 +14,7 @@ export async function getListPermissionByRoleAction(roleId: string): Promise<TRe
    }
 }
 
-export async function getPermissionsAction(query: string): Promise<TResAction<TResPagination<TPermission> | null>> {
+export async function getPermissionsApi(query: string): Promise<TResApi<TResPagination<TPermission> | null>> {
     try {
         const result = await api.get<TRes<TResPagination<TPermission>>>(`${ENDPOINT.PERMISSION}?${query}`);
         const { data } = result;
@@ -25,8 +24,8 @@ export async function getPermissionsAction(query: string): Promise<TResAction<TR
     }
 }
 
-export type TCreatePermissionAction = { name: string; endpoint: string; method: string; module: string };
-export async function createPermissionsAction(payload: TCreatePermissionAction): Promise<TResAction<boolean | null>> {
+export type TCreatePermissionApi = { name: string; endpoint: string; method: string; module: string };
+export async function createPermissionsApi(payload: TCreatePermissionApi): Promise<TResApi<boolean | null>> {
     try {
         const result = await api.post<TRes<boolean>>(`${ENDPOINT.PERMISSION}`, payload);
         const { data } = result;
@@ -36,8 +35,8 @@ export async function createPermissionsAction(payload: TCreatePermissionAction):
     }
 }
 
-export type TUpdatePermissionAction = TPermission;
-export const updatePermissionsAction = async (payload: TUpdatePermissionAction): Promise<TResAction<TPermission | null>> => {
+export type TUpdatePermissionApi = TPermission;
+export const updatePermissionsApi = async (payload: TUpdatePermissionApi): Promise<TResApi<TPermission | null>> => {
     try {
         const result = await api.patch<TRes<TPermission>>(`${ENDPOINT.PERMISSION}/${payload.id}`, payload);
         const { data } = result;
@@ -47,7 +46,7 @@ export const updatePermissionsAction = async (payload: TUpdatePermissionAction):
     }
 };
 
-export async function deletePermissionsAction(payload: string): Promise<TResAction<boolean | null>> {
+export async function deletePermissionsApi(payload: string): Promise<TResApi<boolean | null>> {
     try {
         const result = await api.delete<TRes<any>>(`${ENDPOINT.PERMISSION}/${payload}`);
         const { data } = result;

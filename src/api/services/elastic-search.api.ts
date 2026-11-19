@@ -1,5 +1,5 @@
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { TRes, TResAction, TResPagination } from "@/types/app.type";
+import { TRes, TResApi, TResPagination } from "@/types/app.type";
 import api from "../core.api";
 
 type TElasticSearchParams = {
@@ -8,11 +8,11 @@ type TElasticSearchParams = {
     pageSize?: number;
 };
 
-export async function elasticSearchAction({
+export async function elasticSearchApi({
     search,
     page = 1,
     pageSize = 10,
-}: TElasticSearchParams): Promise<TResAction<TResPagination<any> | null>> {
+}: TElasticSearchParams): Promise<TResApi<TResPagination<any> | null>> {
     try {
         const result = await api.get<TRes<TResPagination<any>>>(`${ENDPOINT.ELASTIC_SEARCH}?search=${search}&page=${page}&pageSize=${pageSize}`);
         const { data } = result;

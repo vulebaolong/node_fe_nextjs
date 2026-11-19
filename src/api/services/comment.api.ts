@@ -1,11 +1,10 @@
-"use server";
 
 import { ENDPOINT } from "@/constant/endpoint.constant";
-import { TRes, TResAction, TResPagination } from "@/types/app.type";
+import { TRes, TResApi, TResPagination } from "@/types/app.type";
 import { TComment, TCreateCommentReq } from "@/types/comment.type";
 import api from "../core.api";
 
-export async function createCommentAction(payload: TCreateCommentReq): Promise<TResAction<TComment | null>> {
+export async function createCommentApi(payload: TCreateCommentReq): Promise<TResApi<TComment | null>> {
     try {
         const result = await api.post<TRes<TComment>>(ENDPOINT.COMMENT, payload);
         const { data } = result;
@@ -15,7 +14,7 @@ export async function createCommentAction(payload: TCreateCommentReq): Promise<T
     }
 }
 
-export async function getCommentByArticleAction(query: string): Promise<TResAction<TResPagination<TComment> | null>> {
+export async function getCommentByArticleApi(query: string): Promise<TResApi<TResPagination<TComment> | null>> {
     try {
         const result = await api.get<TRes<TResPagination<TComment>>>(`${ENDPOINT.COMMENT}?${query}`);
         const { data } = result;
