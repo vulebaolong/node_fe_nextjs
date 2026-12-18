@@ -129,7 +129,6 @@ export default function MessageList({ stateChat, dataSendMessage }: TProps) {
                                         message: messageItem.messageText,
                                         createdAt: messageItem.createdAt || "",
                                         userId: messageItem.userIdSender,
-                                        roleId: user.roleId || "",
                                         fullName: user?.fullName,
                                     }}
                                 />
@@ -141,7 +140,6 @@ export default function MessageList({ stateChat, dataSendMessage }: TProps) {
                                         message: messageItem.messageText,
                                         createdAt: messageItem.createdAt || "",
                                         userId: userRecipient?.userId || "",
-                                        roleId: userRecipient?.roleId || "",
                                     }}
                                 />
                             )}

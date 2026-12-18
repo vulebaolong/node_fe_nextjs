@@ -13,7 +13,6 @@ export type TMessageItem = {
    avatar: string | undefined;
    fullName: string | undefined;
    userId: string;
-   roleId: string;
    createdAt: string;
 };
 
@@ -26,22 +25,21 @@ export type TStateChatMember = {
    userId: string;
    fullName: TUser["fullName"];
    avatar: TUser["avatar"];
-   roleId: string;
 };
 
 export type TChatGroup = {
    id: string;
    name?: string;
    ownerId: string;
-   Owner: TUser;
-   ChatGroupMembers: TChatGroupMember[];
+   owner: TUser;
+   chatGroupMembers: TChatGroupMember[];
 } & TBaseTimestamps;
 
 export type TChatGroupMember = {
    id: string;
    userId: string;
    chatGroupId: string;
-   Users: TUser;
+   user: TUser;
    createdAt: string;
    updatedAt: string;
 } & TBaseTimestamps;

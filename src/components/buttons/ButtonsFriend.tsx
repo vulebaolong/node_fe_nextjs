@@ -135,13 +135,11 @@ export default function ButtonsFriend({ detailUser }: Props) {
                             {
                                 avatar: detailUser.avatar,
                                 fullName: detailUser.fullName,
-                                roleId: detailUser.roleId,
                                 userId: detailUser.id,
                             },
                             {
                                 avatar: info?.avatar,
                                 fullName: info?.fullName,
-                                roleId: info?.roleId,
                                 userId: info?.id,
                             },
                         ],
