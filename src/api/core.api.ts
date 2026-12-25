@@ -33,7 +33,7 @@ export function logout(): Promise<void> {
 
 type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
-function refreshAccessToken(): Promise<void> {
+export function refreshAccessToken(): Promise<void> {
     if (!refreshPromise) {
         // The browser sends the HttpOnly refresh cookie only to /api/auth/refresh-token.
         // Set-Cookie on the response updates the access cookie before requests are retried.

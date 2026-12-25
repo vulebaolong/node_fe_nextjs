@@ -1,5 +1,6 @@
 export const CHAT_OPENED = `CHAT_OPENED`;
 export const CHAT_BUBBLE = `CHAT_BUBBLE`;
+export const SOCKET_TOKEN_EXPIRED = `TOKEN_EXPIRED`;
 export const SOCKET_CHAT_MES = {
    CREATE_ROOM: "CREATE_ROOM",
    JOIN_ROOM: "JOIN_ROOM",

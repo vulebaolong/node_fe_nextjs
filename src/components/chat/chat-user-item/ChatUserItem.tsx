@@ -1,5 +1,5 @@
 import { SOCKET_CHAT_MES } from "@/constant/chat.constant";
-import { emitToEvent } from "@/helpers/chat.helper";
+import { emitToEvent, emitWithAuth } from "@/helpers/chat.helper";
 import { resError } from "@/helpers/function.helper";
 import { useSocket } from "@/hooks/socket.hook";
 import { useAppSelector } from "@/redux/hooks";
@@ -12,7 +12,6 @@ import { toast } from "react-toastify";
 import MessageHeader from "./message-header/MessageHeader";
 import MessageInput from "./message-input/MessageInput";
 import MessageList from "./message-list/MessageList";
-import { getAccessToken } from "@/helpers/cookies.helper";
 
 type TProps = {
     stateChat: TStateChat;
@@ -28,19 +27,13 @@ function ChatUserItem({ i, stateChat, dataSendMessage }: TProps) {
         (async () => {
             if (!socket || !userId) return;
 
-            const accessToken = await getAccessToken();
-
-            const payload: TJoinRoomReq = { chatGroupId: stateChat.chatGroupId, accessToken: accessToken || "" };
-            emitToEvent(socket, SOCKET_CHAT_MES.JOIN_ROOM, payload, (data: TSocketRes<TJoinRoomRes>) => {
-                try {
-                    console.log({ JOIN_ROOM: { data } });
-                    if (data.status === "error") throw new Error(data.message);
-                } catch (error) {
-                    console.log({ JOIN_ROOM: { error } });
-                    toast.error(resError(error, "Join Room Failed"));
-                } finally {
-                }
-            });
+            try {
+                const payload: Omit<TJoinRoomReq, "accessToken"> = { chatGroupId: stateChat.chatGroupId };
+                await emitWithAuth<TJoinRoomRes>(socket, SOCKET_CHAT_MES.JOIN_ROOM, payload);
+            } catch (error) {
+                console.log({ JOIN_ROOM: { error } });
+                toast.error(resError(error, "Join Room Failed"));
+            }
         })();
         return () => {
             if (!socket || !userId) return;

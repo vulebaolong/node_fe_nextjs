@@ -1,10 +1,8 @@
 import { SOCKET_CHAT_MES } from "@/constant/chat.constant";
-import { addChatOpened, emitToEvent, listenToEvent, removeEventListener } from "@/helpers/chat.helper";
-import { getAccessToken } from "@/helpers/cookies.helper";
+import { addChatOpened, emitWithAuth, listenToEvent, removeEventListener } from "@/helpers/chat.helper";
 import { resError } from "@/helpers/function.helper";
 import { useSocket } from "@/hooks/socket.hook";
 import { useAppSelector } from "@/redux/hooks";
-import { TSocketRes } from "@/types/base.type";
 import { TCreateRoomReq, TCreateRoomRes } from "@/types/chat.type";
 import { TUser } from "@/types/user.type";
 import { Button, Group } from "@mantine/core";
@@ -117,45 +115,40 @@ export default function ButtonsFriend({ detailUser }: Props) {
 
         setLoading(true);
 
-        const accessToken = await getAccessToken();
+        const payload: Omit<TCreateRoomReq, "accessToken"> = { targetUserIds: [detailUser.id] };
 
-        const payload: TCreateRoomReq = { targetUserIds: [detailUser.id], accessToken: accessToken || "" };
+        try {
+            const { data } = await emitWithAuth<TCreateRoomRes>(socket, SOCKET_CHAT_MES.CREATE_ROOM, payload);
+            if (!data.chatGroupId) throw new Error("Be not response chatGroupId");
 
-        emitToEvent(socket, SOCKET_CHAT_MES.CREATE_ROOM, payload, (data: TSocketRes<TCreateRoomRes>) => {
-            try {
-                console.log({ CREATE_ROOM: { info, detailUser: detailUser, data } });
-                if (data.status === "error") throw new Error(data.message);
-                if (!data.data.chatGroupId) throw new Error("Be not response chatGroupId");
-
-                addChatOpened(
-                    {
-                        chatGroupId: data.data?.chatGroupId,
-                        chatGroupName: "",
-                        chatGroupMembers: [
-                            {
-                                avatar: detailUser.avatar,
-                                fullName: detailUser.fullName,
-                                userId: detailUser.id,
-                            },
-                            {
-                                avatar: info?.avatar,
-                                fullName: info?.fullName,
-                                userId: info?.id,
-                            },
-                        ],
-                    },
-                    () => {
-                        queryClient.invalidateQueries({ queryKey: [`chat-list-user-item`] });
-                        queryClient.invalidateQueries({ queryKey: [`chat-list-user-bubble`] });
-                    },
-                );
-            } catch (error) {
-                console.log(error);
-                toast.error(resError(error, "Create Room Failed"));
-            } finally {
-                setLoading(false);
-            }
-        });
+            addChatOpened(
+                {
+                    chatGroupId: data.chatGroupId,
+                    chatGroupName: "",
+                    chatGroupMembers: [
+                        {
+                            avatar: detailUser.avatar,
+                            fullName: detailUser.fullName,
+                            userId: detailUser.id,
+                        },
+                        {
+                            avatar: info?.avatar,
+                            fullName: info?.fullName,
+                            userId: info?.id,
+                        },
+                    ],
+                },
+                () => {
+                    queryClient.invalidateQueries({ queryKey: [`chat-list-user-item`] });
+                    queryClient.invalidateQueries({ queryKey: [`chat-list-user-bubble`] });
+                },
+            );
+        } catch (error) {
+            console.log(error);
+            toast.error(resError(error, "Create Room Failed"));
+        } finally {
+            setLoading(false);
+        }
     };
 
     // const actionInfo = getFriendAction(info || {}, detailUser || {}, findOneFriend.data);

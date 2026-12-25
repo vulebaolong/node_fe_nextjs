@@ -1,6 +1,6 @@
 import { SOCKET_CHAT_MES } from "@/constant/chat.constant";
-import { emitToEvent } from "@/helpers/chat.helper";
-import { getAccessToken } from "@/helpers/cookies.helper";
+import { emitWithAuth } from "@/helpers/chat.helper";
+import { resError } from "@/helpers/function.helper";
 import { useSocket } from "@/hooks/socket.hook";
 import { useAppSelector } from "@/redux/hooks";
 import { TSendMessageReq, TStateChat } from "@/types/chat.type";
@@ -9,7 +9,7 @@ import { getHotkeyHandler } from "@mantine/hooks";
 import { IconMoodSmile, IconSend2 } from "@tabler/icons-react";
 import Picker, { Theme } from "emoji-picker-react";
 import * as emoji from "node-emoji";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "react-toastify";
 
 type TProps = {
@@ -22,6 +22,7 @@ export default function MessageInput({ stateChat }: TProps) {
     const { socket, isConnected } = useSocket();
     const [value, setValue] = useState("");
     const [opened, setOpened] = useState(false);
+    const isSendingRef = useRef(false);
     const { colorScheme } = useMantineColorScheme();
 
     const handleEmoji = (e: any) => {
@@ -30,6 +31,7 @@ export default function MessageInput({ stateChat }: TProps) {
     };
 
     const handleSubmit = async () => {
+        if (isSendingRef.current) return; // đang gửi thì bỏ qua, tránh nhấn Enter 2 lần bị trùng tin
         if (!isConnected) return toast.warning(`isConnected: ${isConnected}`);
         if (!userId) return toast.warning(`userId: ${userId}`);
         if (!email) return toast.warning(`email: ${email}`);
@@ -37,15 +39,22 @@ export default function MessageInput({ stateChat }: TProps) {
         if (!isConnected) return toast.warning(`Disconnected. Refresh to reconnect.`);
         if (!stateChat.chatGroupId) return toast.warning(`ChatGroupId: ${stateChat.chatGroupId}`);
 
-        const accessToken = await getAccessToken();
-
-        const payload: TSendMessageReq = {
+        const payload: Omit<TSendMessageReq, "accessToken"> = {
             message: value,
-            accessToken: accessToken || "",
             chatGroupId: stateChat.chatGroupId,
         };
-        emitToEvent(socket, SOCKET_CHAT_MES.SEND_MESSAGE, payload, () => {});
-        setValue(``);
+
+        isSendingRef.current = true;
+        try {
+            await emitWithAuth<null>(socket, SOCKET_CHAT_MES.SEND_MESSAGE, payload);
+            // chỉ xoá phần đã gửi, giữ lại nếu user đã gõ tiếp nội dung khác
+            setValue((prev) => (prev === value ? `` : prev));
+        } catch (error) {
+            console.log({ SEND_MESSAGE: { error } });
+            toast.error(resError(error, "Send Message Failed"));
+        } finally {
+            isSendingRef.current = false;
+        }
     };
     return (
         <Box

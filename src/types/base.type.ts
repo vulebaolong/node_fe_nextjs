@@ -6,6 +6,7 @@ export type TBaseTimestamps = {
 
 export type TSocketRes<T> = {
    status: string;
+   code?: string;
    message: string;
    data: T;
 };

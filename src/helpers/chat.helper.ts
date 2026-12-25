@@ -1,6 +1,9 @@
-import { CHAT_BUBBLE, CHAT_OPENED } from "@/constant/chat.constant";
+import { refreshAccessToken } from "@/api/core.api";
+import { CHAT_BUBBLE, CHAT_OPENED, SOCKET_TOKEN_EXPIRED } from "@/constant/chat.constant";
+import { TSocketRes } from "@/types/base.type";
 import { TStateChat } from "@/types/chat.type";
 import _ from "lodash";
+import { getAccessToken } from "./cookies.helper";
 import { logWithColor } from "./function.helper";
 
 export const getChatOpened = (key: string): TStateChat[] => {
@@ -85,4 +88,22 @@ export function emitToEvent(socket: any, eventName: string, payload: any, cb?: (
       .mes(eventName, { color: "cyan", fontWeight: "bold" })
       .mes(payload, { color: "gray", fontSize: "12px" })
       .eln();
+}
+
+// Dùng cho các event cần đăng nhập: tự gắn accessToken, nếu token hết hạn thì refresh rồi gửi lại đúng 1 lần.
+// Quăng lỗi khi BE trả status "error" hoặc quá 5s không phản hồi.
+export async function emitWithAuth<T>(socket: any, eventName: string, payload: object): Promise<TSocketRes<T>> {
+   const send = async (): Promise<TSocketRes<T>> => {
+      const accessToken = (await getAccessToken()) || "";
+      return socket.timeout(5000).emitWithAck(eventName, { ...payload, accessToken });
+   };
+
+   let res = await send();
+   if (res.code === SOCKET_TOKEN_EXPIRED) {
+      await refreshAccessToken();
+      res = await send();
+   }
+
+   if (res.status === "error") throw new Error(res.message);
+   return res;
 }
